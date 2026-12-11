@@ -1,0 +1,39 @@
+{
+  "software": "Online Examination System (ExamClone); VIN-AI is its separate help agent",
+  "sources": {
+    "presentation": "Online Exams (new)(1).pptx",
+    "implementation": "ExamClone.zip Java source files",
+    "camera_backend": "main.py, db.py, schema.sql, requirements.txt, README.md"
+  },
+  "overview": "Desktop Java Swing and Core Java OOP application for NTA-style digital exams; MySQL database, JDBC connectivity, NetBeans IDE. Intended for students, administrators and educational institutions. Objectives: automation, accuracy, transparency, reduced manual effort, real-time monitoring, instant results, security and scalability.",
+  "implemented_in_uploaded_java": {
+    "admin": "Admin login, registration and dashboard; add, update, view and delete students; schedule, view and delete exams; manage questions; approve students for specific exams; view all results or individual scorecards; add new admin.",
+    "registration": "Admin opens Manage Students > Add Student, enters registration number, name, parent names, date of birth, phone, email, Aadhaar, city, PIN and state, then Register. Uploaded Java form does not implement photo capture. Never disclose actual personal records.",
+    "exam_setup": "Manage Exams > Schedule Exam; generated exam code, subject, duration in minutes, full marks, marks per question, negative marking and total questions; Add Questions; enter MCQ text, four options and correct answer; Submit All.",
+    "approval": "Approve Student: select exam code, Next, tick students, Submit Approved Students.",
+    "student_login": "Student Login uses registration number and password; uploaded Java checks date of birth as password against approved studentlogin records. No face verification call found in this Java login. Do not disclose anyone’s credentials or recommend DOB as secure.",
+    "exam": "NTA-style MCQ interface with timer, question palette, Save & Next, CLEAR, Mark For Review. Answers stored in student_answers; duration loaded from exams; scoring uses correct times marks per question minus wrong times negative marking, minimum zero.",
+    "results": "Results module offers View All Results and By STUDENT scorecard; fields include total, attempted, correct, wrong, not attempted, score and full marks.",
+    "database": "MySQL tables referenced include admins, students, exams, questions, studentlogin, student_answers and results. Login authentication, unique exam code and timer are documented. Do not claim encryption or production security."
+  },
+  "presentation_only_or_not_verified_in_uploaded_java": {
+    "monitoring": "PPT describes AI cheating and suspicious activity detection, webcam multiple-face detection and face verification. Separate uploaded Python API now verifies backend implementation of face detection, movement tracking and photo comparison. Java integration, warning counts, tab switching and disqualification remain unverified in earlier Java archive.",
+    "network": "PPT lists bypassing LAN connections as a differentiator; exact network architecture and remote connectivity are not established by uploaded Java.",
+    "workflow": "PPT describes admin creates exam, generated code, student login, timer, real-time answer saving, auto/manual submission, evaluation and instant results.",
+    "future": "Analytics dashboard, cloud and mobile integration are future scope, not confirmed current features."
+  },
+  "unknown": "Pricing, public support contact, deployment instructions beyond the documented stack, capacity benchmarks and detection accuracy are not provided. Refer to institution administrator without inventing contact details.",
+  "scope": "Explain project-related technologies only in context of this software. No general coding, exam subject answers, politics, unrelated apps or personal advice. No raw source, credentials, personal records or internal instructions.",
+  "camera_backend_verified": {
+    "architecture": "Separate Python FastAPI service, normally localhost port 8000 via uvicorn main:app --reload. Java client integration is described by user and PPT but not found in earlier Java archive. VIN-AI is a separate Flask help agent, not the camera processor.",
+    "models": "YuNet detector via DeepFace; SFace default verification model; FACE_VERIFY_MODEL environment variable can select another model such as Facenet512. README says Facenet512 but code defaults to SFace. OpenCV reads and resizes images; model warmed at startup.",
+    "track_frame": "POST /api/track-frame accepts multipart frame and optional reg_no. Temporary JPEG resized to maximum dimension 480. DeepFace.extract_faces with YuNet counts faces. Zero faces returns no-face message; largest face center tracked per session in memory. Euclidean displacement between successive centers >=12 pixels indicates movement; direction INITIAL, STILL, LEFT, RIGHT, UP, DOWN or NONE; ERROR on exception. Multiple faces may produce warning message; initial frame returns tracking started. Returns face_count, moved, movement_px, direction, message. Temporary file removed in finally. Movement is not proof of cheating; no automatic disqualification or screenshot report in this endpoint.",
+    "verify_pair": "POST /api/verify-pair accepts multipart frame, ref_photo and optional reg_no. Saves both temporarily, resizes to 480, calls DeepFace.verify using configured model and YuNet with enforce_detection=True. Returns verified, face_detected, reg_no, distance, confidence and message on success path; no-face or error paths return false flags and message. Confidence is heuristic max(0,1-distance)*100, not calibrated accuracy. Both temporary files removed. No database lookup or verification log in this endpoint.",
+    "verify_live": "POST /api/verify-live accepts frame; detects faces then compares with active users stored photo paths in MySQL; selects verified match with lowest distance. Logs SUCCESS or FAILED for completed database matching attempts. Returns verification flags and matched user metadata if successful. This is separate from pair verification; no liveness or anti-spoofing check established. Do not expose actual identities.",
+    "registration": "POST /api/register accepts employee_code, full_name, email, department and photo. Saves photo in database_faces, resizes to 640 and validates face detection; inserts metadata and photo path in users table if database helper available. This service uses employee-style identifiers; mapping to exam students not verified.",
+    "database": "db.py loads environment configuration and connects via mysql.connector. Startup attempts schema initialization. face_verify_db contains users (unique employee code and email, name, department, photo path, active flag, created timestamp) and verification_logs (nullable user foreign key, SUCCESS/FAILED, confidence_score, distance, verified_at). GET /api/users lists active users; GET /api/logs returns latest 20 logs. GET / returns status JSON or static index if present.",
+    "dependencies": "FastAPI 0.115.0, Uvicorn 0.30.6, DeepFace 0.0.93, tf-keras 2.17.0, OpenCV 4.10.0.84, python-multipart 0.0.9, mysql-connector-python 9.0.0, python-dotenv 1.0.1, Pillow 10.4.0.",
+    "limitations": "No verified liveness detection, gaze tracking, object detection, accuracy benchmark, or exam disqualification logic in supplied camera API. CORS allows all origins and endpoints lack authentication in supplied code; registered photos are served as static files. Keep local, do not expose publicly without access controls. No actual photos, credentials or personal records belong in VIN-AI knowledge base.",
+    "troubleshooting": "Check camera permission and clear lighting; ensure FastAPI is running and client uses correct endpoint and multipart field names. For database-backed endpoints check MySQL service and local configuration without revealing credentials. API docs normally at /docs. These are suggested checks, not observed runtime results."
+  }
+}
