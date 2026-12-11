@@ -1,3 +1,7 @@
+live site available.....
+https://vin-ai-8thr.onrender.com/
+
+
 # Exam-Assistant
 Standalone local Flask/Gemini software help assistant. Python 3.10+ recommended.
 
